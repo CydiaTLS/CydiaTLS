@@ -1,0 +1,11 @@
+--- !tapi-tbd-v2
+archs:           [ armv6 ]
+platform:        ios
+install-name:    /usr/lib/libobjc.A.dylib
+current-version: 227
+compatibility-version: 1
+exports:
+  - archs:           [ armv6 ]
+    symbols:         [ _objc_msgSend, _objc_getClass, _sel_registerName, _class_getInstanceMethod,
+                       _method_setImplementation ]
+...

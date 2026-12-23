@@ -1,0 +1,5 @@
+#!/bin/sh
+P=/Library/LaunchDaemons/org.cydiatls.bridge.plist
+launchctl unload $P 2>/dev/null
+launchctl load $P
+exit 0
