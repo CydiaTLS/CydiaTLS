@@ -2,8 +2,8 @@
 
 HTTPS repositories in Cydia on armv6 devices: iPhone 2G, iPhone 3G, iPod touch 1 and 2 (iOS 1 – 4.2.1).
 
-**Status: 0.1.0, not yet tested on a real device.** The armv6 daemon has been run in an ARM1176 emulator
-against live HTTPS sites. The Cydia hook has only been compiled.
+**Status: 0.1.0.** Installed on a real device, where HTTPS repositories were added in Cydia successfully.
+Not every supported model and iOS version has been tried; reports are welcome.
 
 ## Why HTTPS fails
 
