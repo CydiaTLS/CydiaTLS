@@ -7,6 +7,8 @@ HTTPS repositories in Cydia on armv6 devices: iPhone 2G, iPhone 3G, iPod touch 1
 **Status: 0.1.1.** Installed on a real device, where HTTPS repositories were added in Cydia successfully.
 Not every supported model and iOS version has been tried; reports are welcome.
 
+**Author:** iPhone 4S · TikTok: [@iphone4s.67](https://www.tiktok.com/@iphone4s.67)
+
 ## Why HTTPS fails
 
 These iOS versions only speak TLS 1.0, and today's servers require TLS 1.2 or newer. The connection is refused
