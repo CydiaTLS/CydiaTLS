@@ -24,6 +24,7 @@ for title, a in (("MD5Sum", "md5"), ("SHA1", "sha1"), ("SHA256", "sha256")):
     rel += title + ":\n" + "".join(f" {h(a, d)} {len(d)} {n}\n" for n, d in files.items())
 files["Release"] = rel.encode()
 files["index.html"] = (b'<html><head><title>CydiaTLS</title><meta name="viewport" content="width=320"></head>'
-  b'<body style="font-family:Helvetica;margin:16px"><h2>CydiaTLS</h2><p>HTTPS repositories in Cydia on iOS 1-4 (armv6).</p>'
+  b'<body style="font-family:Helvetica;margin:16px"><img src="CydiaIcon.png" width="60" height="60"><h2>CydiaTLS</h2><p>HTTPS repositories in Cydia on iOS 1-4 (armv6).</p>'
   b'<p>Add this source in Cydia:<br><b>http://cydiatls.surge.sh/</b></p></body></html>')
+files["CydiaIcon.png"] = open("assets/CydiaIcon.png", "rb").read()   # shown by Cydia next to the source
 for n, d in files.items(): open(f"{R}/{n}", "wb").write(d)

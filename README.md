@@ -1,8 +1,10 @@
+<img src="assets/icon.png" width="128" alt="CydiaTLS icon">
+
 # CydiaTLS
 
 HTTPS repositories in Cydia on armv6 devices: iPhone 2G, iPhone 3G, iPod touch 1 and 2 (iOS 1 – 4.2.1).
 
-**Status: 0.1.0.** Installed on a real device, where HTTPS repositories were added in Cydia successfully.
+**Status: 0.1.1.** Installed on a real device, where HTTPS repositories were added in Cydia successfully.
 Not every supported model and iOS version has been tried; reports are welcome.
 
 ## Why HTTPS fails
@@ -19,8 +21,8 @@ A small daemon listens on `127.0.0.1:8124`, reachable only from the device itsel
 
 | iOS | File |
 |---|---|
-| 2.0 – 4.2.1 | `cydiatls_0.1.0_iphoneos-arm.deb` |
-| 1.x | `cydiatls_0.1.0_darwin-arm.deb` |
+| 2.0 – 4.2.1 | `cydiatls_0.1.1_iphoneos-arm.deb` |
+| 1.x | `cydiatls_0.1.1_darwin-arm.deb` |
 
 Add this source in Cydia (plain HTTP, so it works before CydiaTLS is installed), then install **CydiaTLS**:
 

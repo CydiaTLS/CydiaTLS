@@ -28,5 +28,5 @@ for a in iphoneos-arm darwin-arm; do   # iOS 1.x Cydia uses darwin-arm
   sed -i "s/@ARCH@/$a/" "$R/DEBIAN/control"
   find "$R" -type d -exec chmod 755 {} +; find "$R" -type f -exec chmod 644 {} +
   chmod 755 "$R"/DEBIAN/{postinst,prerm} "$R/usr/libexec/cydiatls"
-  mkdir -p dist; dpkg-deb -Zgzip --uniform-compression --root-owner-group -b "$R" "dist/cydiatls_0.1.0_$a.deb"
+  mkdir -p dist; dpkg-deb -Zgzip --uniform-compression --root-owner-group -b "$R" "dist/cydiatls_$(sed -n "s/^Version: //p" layout/DEBIAN/control)_$a.deb"
 done

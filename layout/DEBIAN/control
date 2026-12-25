@@ -1,11 +1,12 @@
 Package: org.cydiatls.bridge
 Name: CydiaTLS
-Version: 0.1.0
+Version: 0.1.1
 Architecture: @ARCH@
 Section: System
 Priority: optional
 Maintainer: CydiaTLS
 Author: CydiaTLS
+Icon: file:///Library/CydiaTLS/icon.png
 Suggests: mobilesubstrate
 Description: Use HTTPS repositories in Cydia on iOS 1-4.
  Runs a small TLS 1.2 bridge on the device for armv6 iPhones and iPods.
