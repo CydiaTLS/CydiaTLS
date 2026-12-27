@@ -1,0 +1,10 @@
+--- !tapi-tbd-v2
+archs:           [ armv6 ]
+platform:        ios
+install-name:    /usr/lib/libSystem.B.dylib
+current-version: 111
+compatibility-version: 1
+exports:
+  - archs:           [ armv6 ]
+    symbols:         [ dyld_stub_binder, _malloc, _dlopen, _dlsym, _gettimeofday, _snprintf, _open, _close, _write, _read, _lseek, _rename, _mkdir, _unlink, _time, _free, _pthread_key_create, _pthread_setspecific, _pthread_getspecific ]
+...

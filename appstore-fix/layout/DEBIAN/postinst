@@ -1,0 +1,3 @@
+#!/bin/sh
+killall AppStore MobileStore itunesstored 2>/dev/null
+exit 0

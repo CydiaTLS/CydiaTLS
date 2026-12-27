@@ -1,11 +1,11 @@
 Package: org.cydiatls.bridge
 Name: CydiaTLS
-Version: 0.1.1
+Version: 0.1.2
 Architecture: @ARCH@
 Section: System
 Priority: optional
-Maintainer: CydiaTLS
-Author: CydiaTLS
+Maintainer: iPhone4S67
+Author: iPhone4S67
 Icon: file:///Library/CydiaTLS/icon.png
 Suggests: mobilesubstrate
 Description: Use HTTPS repositories in Cydia on iOS 1-4.

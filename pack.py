@@ -1,0 +1,29 @@
+"""Makes dist/*.deb without Linux. Usage: python pack.py appstore-fix|youtube-fix"""
+import tarfile,io,gzip,time,re,os,sys
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),sys.argv[1])); N={'appstore-fix':'AppStoreFix','youtube-fix':'YouTubeFix'}[sys.argv[1]]
+V=re.search(r'^Version: (\S+)',open('layout/DEBIAN/control').read(),re.M)[1]; T=int(time.time())-3600   # the phone's clock may be a little behind
+def tar(files):
+    b=io.BytesIO(); t=tarfile.open(fileobj=b,mode='w',format=tarfile.USTAR_FORMAT); seen=set()
+    def add(n,d,mode):
+        i=tarfile.TarInfo(n); i.mtime=T; i.mode=mode; i.uname='root'; i.gname='wheel'
+        if d is None: i.type=tarfile.DIRTYPE; t.addfile(i)
+        else: i.size=len(d); t.addfile(i,io.BytesIO(d))
+    add('./',None,0o755)
+    for n,d,m in files:
+        p=n.split('/')[:-1]
+        for k in range(1,len(p)+1):
+            x='./'+'/'.join(p[:k])+'/'
+            if x not in seen: seen.add(x); add(x,None,0o755)
+        add('./'+n,d,m)
+    t.close(); return gzip.compress(b.getvalue(),9,mtime=T)
+rd=lambda p: open(p,'rb').read()
+ctl=[(f,rd('layout/DEBIAN/'+f).replace(b'\r\n',b'\n'),0o755 if f!='control' else 0o644) for f in sorted(os.listdir('layout/DEBIAN'))]
+data=[]
+for r,_,fs in os.walk('layout'):
+    rel=os.path.relpath(r,'layout').replace('\\','/')
+    if rel.startswith('DEBIAN'): continue
+    data+=[((rel+'/' if rel!='.' else '')+f,rd(os.path.join(r,f)),0o644) for f in fs]
+data.append((f'Library/MobileSubstrate/DynamicLibraries/{N}.dylib',rd(f'../build/{sys.argv[1]}/{N}.dylib'),0o755))
+out=b'!<arch>\n'
+for n,d in (('debian-binary',b'2.0\n'),('control.tar.gz',tar(ctl)),('data.tar.gz',tar(data))): out+=b'%-16s%-12d%-6d%-6d%-8s%-10d`\n'%(n.encode(),T,0,0,b'100644',len(d))+d+(b'\n' if len(d)&1 else b'')
+f=f'../dist/{N.lower()}_{V}_iphoneos-arm.deb'; open(f,'wb').write(out); print(f,len(out),[(x[0],oct(x[2]),len(x[1])) for x in ctl+data])

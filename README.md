@@ -4,10 +4,17 @@
 
 HTTPS repositories in Cydia on armv6 devices: iPhone 2G, iPhone 3G, iPod touch 1 and 2 (iOS 1 – 4.2.1).
 
-**Status: 0.1.1.** Installed on a real device, where HTTPS repositories were added in Cydia successfully.
+**Status: 0.1.2.** Installed on a real device, where HTTPS repositories were added in Cydia successfully.
 Not every supported model and iOS version has been tried; reports are welcome.
 
-**Author:** iPhone 4S · TikTok: [@iphone4s.67](https://www.tiktok.com/@iphone4s.67)
+**Author:** iPhone4S67 · TikTok: [@iphone4s.67](https://www.tiktok.com/@iphone4s.67)
+
+## Also in this repository
+
+| Package | What it does | iOS |
+|---|---|---|
+| [App Store Fix](appstore-fix/README.md) | Opens the App Store again: browsing and search, no downloads yet | 3.x |
+| [YouTube Fix](youtube-fix/README.md) (beta) | Makes the original YouTube app play videos again | 3.x |
 
 ## Why HTTPS fails
 
@@ -23,8 +30,8 @@ A small daemon listens on `127.0.0.1:8124`, reachable only from the device itsel
 
 | iOS | File |
 |---|---|
-| 2.0 – 4.2.1 | `cydiatls_0.1.1_iphoneos-arm.deb` |
-| 1.x | `cydiatls_0.1.1_darwin-arm.deb` |
+| 2.0 – 4.2.1 | `cydiatls_0.1.2_iphoneos-arm.deb` |
+| 1.x | `cydiatls_0.1.2_darwin-arm.deb` |
 
 Add this source in Cydia (plain HTTP, so it works before CydiaTLS is installed), then install **CydiaTLS**:
 
@@ -53,6 +60,8 @@ Linux or WSL with [Theos](https://theos.dev) and [BearSSL](https://bearssl.org):
     BEARSSL=/path/to/BearSSL CACERT=/path/to/cacert.pem ./build.sh
     BEARSSL=/path/to/BearSSL tests/test.sh
     python tests/emulate.py build/cydiatls /havoc.app/Release 200
+
+The other two packages: `appstore-fix/build.sh` and `youtube-fix/build.sh`, then `python pack.py appstore-fix` and `python pack.py youtube-fix`.
 
 Publish the Cydia repository:
 

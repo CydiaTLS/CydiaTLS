@@ -1,4 +1,4 @@
-The cydiatls binary contains BearSSL (https://bearssl.org):
+The cydiatls binary and YouTubeFix.dylib contain BearSSL (https://bearssl.org):
 
 Copyright (c) 2016 Thomas Pornin <pornin@bolet.org>
 
@@ -23,3 +23,5 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 Root certificates come from Mozilla's CA list (MPL 2.0), via https://curl.se/docs/caextract.html
+
+youtube-fix/src/tables.h holds tables from Cisco OpenH264 (BSD 2-clause), see youtube-fix/LICENSE.openh264
