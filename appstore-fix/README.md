@@ -1,6 +1,6 @@
 # App Store Fix 0.6.0
 
-Makes the original App Store open again on iOS 2 - 4.2.1 (armv6). Made on an iPhone 2G with 3.1.3. This version was checked on a computer, not yet on a phone. iOS 1 has no App Store.
+Makes the original App Store open again on iOS 2 - 4.2.1 (armv6). Tested on an iPhone 2G with 3.1.3. Also made for iPhone 3G and iPod touch 1 and 2, which have the same type of processor; reports from them are welcome. iOS 1 has no App Store.
 
 - Featured, Categories, Top 25, Search and app pages load again; pages and icons are kept on the phone.
 - The store and language follow Settings > General > International > Region Format.

@@ -1,7 +1,7 @@
 # YouTube Fix 0.3.0 (beta)
 
 Makes the preinstalled YouTube app work again on iOS 1 - 4.2.1 (armv6): Featured, Most Viewed, Search, Favorites, History and playback.
-No settings, no computer. Made on an iPhone 2G with 3.1.3. This version was checked on a computer, not yet on a phone.
+No settings, no computer. Tested on an iPhone 2G with 3.1.3. Also made for iPhone 3G and iPod touch 1 and 2, which have the same type of processor; reports from them are welcome.
 
 Everything follows Settings > General > International > Region Format:
 

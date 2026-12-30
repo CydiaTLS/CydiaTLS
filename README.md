@@ -16,7 +16,7 @@ Not every supported model and iOS version has been tried; reports are welcome.
 | [App Store Fix](appstore-fix/README.md) | Opens the App Store again and shows the old apps that still run here; browsing and search, no downloads yet | 2 - 4.2.1 |
 | [YouTube Fix](youtube-fix/README.md) (beta) | Makes the original YouTube app play videos again | 1 - 4.2.1 |
 
-Both were made on an iPhone 2G with 3.1.3. These versions (App Store Fix 0.6.0, YouTube Fix 0.3.0) were checked on a computer but not yet on a phone; other iOS versions are allowed but untested.
+Both were tested on an iPhone 2G with 3.1.3. Also made for iPhone 3G and iPod touch 1 and 2, which have the same type of processor; reports from them are welcome.
 
 ## Why HTTPS fails
 
