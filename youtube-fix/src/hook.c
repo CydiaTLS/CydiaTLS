@@ -33,6 +33,18 @@ static void offline(void) {
   SEND(void (*)(id, SEL, SEL, id, int), o, S("performSelectorOnMainThread:withObject:waitUntilDone:"), S("ytfixOffline"), 0, 0); SEND(M0, o, S("release")); SEND(M0, pool, S("release"));
 }
 
+/* The app asks for a list only once, and only while it believes YouTube's old server is reachable. After a short break in the network every tab
+ * opened later stayed at "No Videos" until the app was started again. Now an empty tab is asked for again each time it is opened. */
+static int h_reachable(id s, SEL c) { return 1; }
+static void (*show_orig)(id, SEL);
+static void h_show(id s, SEL c) {
+  static const char *const tabs[] = {"YTFeaturedCategoryController", "YTMostViewedCategoryController", "YTRecentlyAddedCategoryController", "YTTopRatedCategoryController", 0}; int i; id d, v; Class k = *(Class *)s;
+  show_orig(s, c); for (i = 0; tabs[i] && k != objc_getClass(tabs[i]); i++) ; if (!tabs[i] || !(d = SEND(M0, s, S("dataSource")))) return;
+#define CAN(o, m) SEND(signed char (*)(id, SEL, SEL), o, S("respondsToSelector:"), S(m))
+  if (!CAN(d, "isLoading") || !CAN(d, "videos") || !CAN(d, "reloadData") || SEND(signed char (*)(id, SEL), d, S("isLoading"))) return;
+  v = SEND(M0, d, S("videos")); if (!v || !SEND(int (*)(id, SEL), v, S("count"))) { say("%s was empty", tabs[i]); SEND(M0, d, S("reloadData")); }
+}
+
 static M1 url_orig;
 static id h_url(id cls, SEL c, id text) {
   const char *u = text ? (char *)SEND(M0, text, S("UTF8String")) : 0, *p; char b[3000];
@@ -82,9 +94,12 @@ static void hook(const char *cls, const char *sel, int meta, void *imp, void *or
 __attribute__((constructor)) static void init(void) {
   id pool = SEND(M0, objc_getClass("NSAutoreleasePool"), S("new")), d = SEND(M0, objc_getClass("NSUserDefaults"), S("standardUserDefaults")), l = SEND(M1, d, S("objectForKey:"), str("AppleLocale"));
   const char *s = l ? (char *)SEND(M0, l, S("UTF8String")) : 0; if (s && s[0] && s[1]) { lang[0] = s[0]; lang[1] = s[1]; }
+  if (s) { const char *e = s + strcspn(s, "@"); if (e - s >= 5 && e[-3] == '_') { cc[0] = e[-2] & ~32; cc[1] = e[-1] & ~32; } }
+  { id e = objc_getClass("NSLocale"), n; if (e && (e = SEND(M1, SEND(M0, e, S("alloc")), S("initWithLocaleIdentifier:"), str("en_US")))) { n = SEND(id (*)(id, SEL, id, id), e, S("displayNameForKey:value:"), str("kCFLocaleCountryCodeKey"), str(cc)); if (n) snprintf(cname, sizeof cname, "%s", (char *)SEND(M0, n, S("UTF8String"))); SEND(M0, e, S("release")); } }
   class_addMethod(objc_getClass("NSObject"), S("ytfixOffline"), (IMP)h_offline, "v@:");
-  if (server_start(8130)) { hook("NSURL", "URLWithString:", 1, h_url, &url_orig); hook("YTNetworkController", "networkType", 0, h_network, &net_orig); }
-  say("started, port %d, language %s", port, lang);
+  if (server_start(8130)) { hook("NSURL", "URLWithString:", 1, h_url, &url_orig); hook("YTNetworkController", "networkType", 0, h_network, &net_orig);
+    hook("YTController", "serviceIsReachable", 0, h_reachable, 0); hook("YTVideoCategoryController", "willShow", 0, h_show, &show_orig); }
+  say("started, port %d, language %s, country %s (%s)", port, lang, cc, cname);
 #ifdef LOG
   { pthread_t t; pthread_create(&t, 0, shots, 0); int f = open("/tmp/ytplain", 0); if (f >= 0) { close(f); hook("YTApplication", "applicationOpenURL:", 0, h_openurl, 0); } }
   hook("UIAlertView", "show", 0, h_alert, &alert_o); hook("YTMovieView", "playbackStateDidChangeNotification:", 0, h_state, &state_o);

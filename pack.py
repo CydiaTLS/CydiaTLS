@@ -24,6 +24,8 @@ for r,_,fs in os.walk('layout'):
     if rel.startswith('DEBIAN'): continue
     data+=[((rel+'/' if rel!='.' else '')+f,rd(os.path.join(r,f)),0o644) for f in fs]
 data.append((f'Library/MobileSubstrate/DynamicLibraries/{N}.dylib',rd(f'../build/{sys.argv[1]}/{N}.dylib'),0o755))
-out=b'!<arch>\n'
-for n,d in (('debian-binary',b'2.0\n'),('control.tar.gz',tar(ctl)),('data.tar.gz',tar(data))): out+=b'%-16s%-12d%-6d%-6d%-8s%-10d`\n'%(n.encode(),T,0,0,b'100644',len(d))+d+(b'\n' if len(d)&1 else b'')
-f=f'../dist/{N.lower()}_{V}_iphoneos-arm.deb'; open(f,'wb').write(out); print(f,len(out),[(x[0],oct(x[2]),len(x[1])) for x in ctl+data])
+for A in ('iphoneos-arm','darwin-arm') if N=='YouTubeFix' else ('iphoneos-arm',):   # iOS 1 uses darwin-arm; it has no App Store
+    ctl2=[(n,d.replace(b'Architecture: iphoneos-arm',b'Architecture: '+A.encode()),m) for n,d,m in ctl]
+    out=b'!<arch>\n'
+    for n,d in (('debian-binary',b'2.0\n'),('control.tar.gz',tar(ctl2)),('data.tar.gz',tar(data))): out+=b'%-16s%-12d%-6d%-6d%-8s%-10d`\n'%(n.encode(),T,0,0,b'100644',len(d))+d+(b'\n' if len(d)&1 else b'')
+    f=f'../dist/{N.lower()}_{V}_{A}.deb'; open(f,'wb').write(out); print(f,len(out),[(x[0],oct(x[2]),len(x[1])) for x in ctl2+data])

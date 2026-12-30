@@ -13,8 +13,10 @@ Not every supported model and iOS version has been tried; reports are welcome.
 
 | Package | What it does | iOS |
 |---|---|---|
-| [App Store Fix](appstore-fix/README.md) | Opens the App Store again: browsing and search, no downloads yet | 3.x |
-| [YouTube Fix](youtube-fix/README.md) (beta) | Makes the original YouTube app play videos again | 3.x |
+| [App Store Fix](appstore-fix/README.md) | Opens the App Store again and shows the old apps that still run here; browsing and search, no downloads yet | 2 - 4.2.1 |
+| [YouTube Fix](youtube-fix/README.md) (beta) | Makes the original YouTube app play videos again | 1 - 4.2.1 |
+
+Both were made on an iPhone 2G with 3.1.3. These versions (App Store Fix 0.6.0, YouTube Fix 0.3.0) were checked on a computer but not yet on a phone; other iOS versions are allowed but untested.
 
 ## Why HTTPS fails
 

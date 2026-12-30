@@ -112,18 +112,21 @@ static int param(const char *q, const char *name, char *out, int cap) {   /* sti
   while (q && *q) { if (!strncmp(q, name, l) && q[l] == '=') { for (q += l + 1; *q && *q != '&' && i < cap - 1; q++) if (*q > 32 && *q < 127 && *q != '"' && *q != '<') out[i++] = *q; out[i] = 0; return i; } if ((q = strchr(q, '&'))) q++; }
   return 0;
 }
+#include "region.h"
+/* Several lists at the same time, one after the other in v; n[i] is the length of each. */
+typedef struct { char p[1100]; Item *v; int max, fixed, n; } Part;
+static void *get_part(void *a) { Part *q = a; q->n = list(q->p, q->v, q->max, q->fixed); return 0; }
+static void get_all(Part *q, int k) { pthread_t t[3]; char on[3] = {0}; pthread_attr_t at; int i; pthread_attr_init(&at); pthread_attr_setstacksize(&at, 256 * 1024); for (i = 1; i < k; i++) on[i] = !pthread_create(&t[i], &at, get_part, &q[i]); get_part(&q[0]); for (i = 1; i < k; i++) if (on[i]) pthread_join(t[i], 0); else get_part(&q[i]); pthread_attr_destroy(&at); }
 /* Pages that YouTube no longer has (Featured, Most Viewed...) are made from popular search results. */
 static int lists(Str *s, const char *path, const char *q) {
-  int ru = !strcmp(lang, "ru"), first, max, n; char w[600], o[24], t[24], num[12], p[900]; const char *r = path + 11, *x; Item *v;
+  int tab = -1, first, max, n; char w[600], o[24], t[24], num[12], p[900]; const char *r = path + 11, *x; Item *v;
   param(q, "start-index", num, sizeof num); first = atoi(num); if (first < 1) first = 1; param(q, "max-results", num, sizeof num); max = atoi(num); if (max < 1) max = 20; if (max > 50) max = 50;
   param(q, "q", w, sizeof w); param(q, "orderby", o, sizeof o); param(q, "time", t, sizeof t);
   if (!strncmp(r, "standardfeeds/", 14)) {
     const char *week = "this_week"; if (!(x = strrchr(r, '/'))) return 0; x++;
-    if (!strncmp(x, "recently", 8)) { strcpy(w, ru ? "%D0%BD%D0%BE%D0%B2%D0%BE%D0%B5" : "new"); strcpy(o, "relevance"); }
-    else if (!strncmp(x, "top", 3)) { strcpy(w, ru ? "%D0%BB%D1%83%D1%87%D1%88%D0%B5%D0%B5" : "best"); strcpy(o, "viewCount"); }
-    else { strcpy(w, ru ? "%D0%B2%D0%B8%D0%B4%D0%B5%D0%BE" : "video"); strcpy(o, "viewCount"); }
+    tab = !strncmp(x, "recently", 8) ? 0 : !strncmp(x, "top", 3) ? 2 : 1; if (tab == 2 && !t[0]) strcpy(t, "this_month"); strcpy(o, tab == 1 || !only_one(1) ? "viewCount" : "relevance");
     if (!t[0]) strcpy(t, week);
-  } else if (!strcmp(r, "videos") || !strcmp(r, "videos/")) { if (!q) return 0; if (!w[0]) { strcpy(w, ru ? "%D0%B2%D0%B8%D0%B4%D0%B5%D0%BE" : "video"); strcpy(o, "published"); strcpy(t, "today"); } }
+  } else if (!strcmp(r, "videos") || !strcmp(r, "videos/")) { if (!q) return 0; if (!w[0]) { tab = 1; strcpy(o, "published"); strcpy(t, "today"); } }
   else if (!strncmp(r, "videos/", 7) && okid(r + 7) && !r[18]) { Item i; if (!one(r + 7, &i)) return 0; put(s, XML); show(s, &i, NS, 0); return 1; }
   else if (!strncmp(r, "videos/", 7) && okid(r + 7) && !strncmp(r + 18, "/comments", 9)) { char id[12]; memcpy(id, r + 7, 11); id[11] = 0; comments(s, id); return 1; }
   else if (!strncmp(r, "users/", 6) && (x = strchr(r + 6, '/')) && !strncmp(x, "/uploads", 8)) {
@@ -131,10 +134,19 @@ static int lists(Str *s, const char *path, const char *q) {
     snprintf(uid, sizeof uid, "%.*s", (int)(x - r - 6), r + 6); pthread_mutex_lock(&klock); for (i = 0; i < 120; i++) if (known[i].uid[0] && !strcmp(known[i].who, who)) { strcpy(uid, known[i].uid); break; } pthread_mutex_unlock(&klock);
     snprintf(p, sizeof p, "/feeds/api/users/%s/uploads?v=2", uid); goto get; }
   else { snprintf(p, sizeof p, "%s?%s", path, q ? q : ""); goto get; }
-  if (!strcmp(t, "all_time")) t[0] = 0;
-  snprintf(p, sizeof p, "/feeds/api/videos?q=%s&start-index=%d&max-results=%d&v=2%s%s%s%s", w, first, max, o[0] ? "&orderby=" : "", o, t[0] ? "&time=" : "", t);
+  if (!strcmp(t, "all_time")) t[0] = 0; {
+    Part *z = calloc(3, sizeof *z); const char *a = tab < 0 ? w : region_words(tab), *b; int k = 0, i; if (!z || !(v = malloc(150 * sizeof *v))) { free(z); return 0; }
+    for (; k < 3 && a; k++) {
+      char one_[604]; if (tab < 0) { if (k == 1) break; snprintf(one_, sizeof one_, "%s", a); } else { b = strchr(a, '|'); enc(a, b ? b - a : 999, one_, sizeof one_); a = b ? b + 1 : 0; }
+      snprintf(z[k].p, sizeof z[k].p, "/feeds/api/videos?q=%s&start-index=%d&max-results=%d&v=2%s%s%s%s", one_, first, max, o[0] ? "&orderby=" : "", o, t[0] ? "&time=" : "", t); z[k].v = v + 50 * k; z[k].max = max; z[k].fixed = tab >= 0;
+    }
+    if (tab < 0 && land()->say[0] && strlen(w) < 300) { char e[200]; enc(land()->say, 999, e, sizeof e); snprintf(z[1].p, sizeof z[1].p, "/feeds/api/videos?q=%s%%20%s&start-index=%d&max-results=%d&v=2%s%s%s%s", w, e, first, max, o[0] ? "&orderby=" : "", o, t[0] ? "&time=" : "", t); z[1].v = v + 50; z[1].max = max; k = 2; }
+    get_all(z, k);
+    if (tab < 0) { n = z[0].n; if (k == 2) memmove(v + n, v + 50, z[1].n * sizeof *v); n = arrange_search(v, n, k == 2 ? z[1].n : 0, w); }
+    else { Item *u = malloc(150 * sizeof *u); int m = 0; if (u) { for (i = 0; i < 50; i++) for (n = 0; n < k; n++) if (i < z[n].n) u[m++] = z[n].v[i]; free(v); v = u; n = arrange_list(v, m); } else n = z[0].n; }
+    free(z); if (n > max) n = max; if (!n) offline_if_so(); feed_page(s, v, n, first, 0); free(v); return 1; }
 get:
-  if (!(v = malloc(50 * sizeof *v))) return 0; n = list(p, v, max, strncmp(r, "videos", 6) || !param(q, "q", w, sizeof w)); if (!n) offline_if_so();
+  if (!(v = malloc(50 * sizeof *v))) return 0; n = list(p, v, max, strncmp(r, "videos", 6)); if (!n) offline_if_so();
   feed_page(s, v, n, first, 0); free(v); return 1;
 }
 /* Favorites and History: the app asks for many videos at once. */

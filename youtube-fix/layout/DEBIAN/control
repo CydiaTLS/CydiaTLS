@@ -1,13 +1,13 @@
 Package: org.youtubefix
 Name: YouTube Fix
-Version: 0.2.1
+Version: 0.3.0
 Architecture: iphoneos-arm
 Section: Tweaks
 Priority: optional
-Depends: mobilesubstrate, firmware (>= 3.0), firmware (<< 4.0)
+Depends: mobilesubstrate, firmware (<< 5.0)
 Installed-Size: 450
 Maintainer: iPhone4S67
 Author: iPhone4S67
-Description: Makes the original YouTube app work again on iOS 3 (beta).
+Description: Makes the original YouTube app work again on iOS 1-4 (beta).
  Featured, Most Viewed, Search, Favorites and video playback. No settings and no computer needed.
  Lists and video links come from the public TubeRepair server.

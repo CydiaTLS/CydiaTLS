@@ -6,5 +6,5 @@ current-version: 111
 compatibility-version: 1
 exports:
   - archs:           [ armv6 ]
-    symbols:         [ dyld_stub_binder, _malloc, _dlopen, _dlsym, _gettimeofday, _snprintf, _open, _close, _write, _read, _lseek, _rename, _mkdir, _unlink, _time, _free, _pthread_key_create, _pthread_setspecific, _pthread_getspecific ]
+    symbols:         [ dyld_stub_binder, _malloc, _dlopen, _dlsym, _gettimeofday, _snprintf, _open, _close, _write, _read, _lseek, _rename, _mkdir, _unlink, _time, _free, _pthread_key_create, _pthread_setspecific, _pthread_getspecific, ___error, _atoi, _connect, _fcntl, _freeaddrinfo, _getaddrinfo, _getsockopt, _memcmp, _memcpy, _memmove, _memset, _pthread_mutex_lock, _pthread_mutex_unlock, _realloc, _recv, _select, _send, _setsockopt, _socket, _sprintf, _strchr, _strcmp, _strcpy, _strcspn, _strlen, _strncmp, _strrchr, _strstr, _strtoll ]
 ...

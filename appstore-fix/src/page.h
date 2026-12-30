@@ -126,13 +126,15 @@ static sz app_page(const char *j, sz n, char *b, sz cap) {
   if ((v = get(a, z, "trackId", &q))) { key(&o, "view-user-reviews-url"); put(&o, "<string>" REVIEWS); raw(&o, v, q); put(&o, "</string>"); }
   put(&o, "</dict>"); return finish(&o, b);
 }
-static sz list_page(const char *j, sz n, const char *title, char *b, sz cap) {
+/* old: the apps of old.h, paid ones too, with the iOS version each one needs in the second line. */
+static sz list_page(const char *j, sz n, const char *title, int old, char *b, sz cap) {
   Out o = { b, b + cap }; const char *e = j + n, *z = 0, *a = 0; int c = 0;
   head(&o, "list", title); key(&o, "items"); put(&o, "<array>");
   while ((a = result(j, e, a, &z))) {
-    const char *q, *v = get(a, z, "price", &q); if (v && !AT(v, q, "0.0")) continue;   /* free apps only */
+    const char *q, *v = get(a, z, "price", &q); if (!old && v && !AT(v, q, "0.0")) continue;   /* free apps only */
     put(&o, "<dict>"); key(&o, "type"); put(&o, "<string>link</string>"); key(&o, "link-type"); put(&o, "<string>software</string>"); key(&o, "url-page-type"); put(&o, "<string>software</string>");
-    str_from(&o, a, z, "trackName", "title"); str_from(&o, a, z, "primaryGenreName", "title2"); str_from(&o, a, z, "trackViewUrl", "url"); common(&o, a, z);
+    str_from(&o, a, z, "trackName", "title"); if (old && (v = get(a, z, "minimumOsVersion", &q))) { key(&o, "title2"); put(&o, "<string>iOS "); text(&o, v, q); put(&o, "+"); if ((v = get(a, z, "primaryGenreName", &q))) { put(&o, " - "); text(&o, v, q); } put(&o, "</string>"); }
+    else str_from(&o, a, z, "primaryGenreName", "title2"); str_from(&o, a, z, "trackViewUrl", "url"); common(&o, a, z);
     key(&o, "artwork-urls"); put(&o, "<array>"); icon(&o, a, z, 0); put(&o, "</array></dict>"); c++;
   }
   put(&o, "</array>"); return c ? finish(&o, b) : 0;

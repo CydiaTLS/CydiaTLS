@@ -1,11 +1,11 @@
 Package: org.appstorefix
 Name: App Store Fix
-Version: 0.5.1
+Version: 0.6.0
 Architecture: iphoneos-arm
 Section: Tweaks
 Priority: optional
-Depends: mobilesubstrate, firmware (>= 3.0), firmware (<< 4.0)
+Depends: mobilesubstrate, firmware (>= 2.0), firmware (<< 5.0)
 Maintainer: iPhone4S67
 Author: iPhone4S67
-Description: Makes the App Store open again on iOS 3.
- Browsing and search only; needs a TLS fix such as TLSFix.
+Description: Makes the App Store open again on iOS 2-4.
+ Featured shows the old apps that still run on these devices. Browsing and search. No other TLS fix is needed.
