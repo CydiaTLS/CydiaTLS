@@ -41,6 +41,8 @@ static void *serve(void *arg) {
   if (header(b, "Content-Length", v, sizeof v)) len = atoi(v); if (len < 0 || len > 200000) goto out; e += 4;
   if (len > n - (e - b)) { int o = e - b; if (!(p = realloc(b, o + len + 1))) goto out; b = p; e = b + o; while (n < o + len) { if ((r = rd(&fd, (u8 *)b + n, o + len - n)) <= 0) goto out; n += r; } b[n] = 0; }
   if (!(p = strchr(b, ' '))) goto out; while (p[1] == ' ' || (p[1] == '/' && p[2] == '/')) p++; p++; { int l = strcspn(p, " \r\n"); if (l > 3000) goto out; if (!(q = malloc(l + 1))) goto out; memcpy(q, p, l); q[l] = 0; p = q; } say("%.4s %s", b, p);
+  /* iOS 1 and 2 use older addresses: /feeds/videos and /feeds/standardfeeds instead of /feeds/api/... */
+  if (!strncmp(p, "/feeds/", 7) && strncmp(p, "/feeds/api/", 11)) { if (!(q = malloc(strlen(p) + 5))) { free(p); goto out; } strcpy(q, "/feeds/api/"); strcpy(q + 11, p + 7); free(p); p = q; }
   if ((q = strchr(p, '?'))) *q++ = 0;
   if (!strncmp(p, "/v/", 3) && strlen(p) == 18 && okid(p + 3)) { char id[12]; memcpy(id, p + 3, 11); id[11] = 0; modest(); video(fd, id, b); }
   /* The app wants a device key before anything else. The service behind it is gone; any answer will do, nothing is signed in. */

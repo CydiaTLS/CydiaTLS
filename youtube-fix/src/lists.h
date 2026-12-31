@@ -121,7 +121,7 @@ static void get_all(Part *q, int k) { pthread_t t[3]; char on[3] = {0}; pthread_
 static int lists(Str *s, const char *path, const char *q) {
   int tab = -1, first, max, n; char w[600], o[24], t[24], num[12], p[900]; const char *r = path + 11, *x; Item *v;
   param(q, "start-index", num, sizeof num); first = atoi(num); if (first < 1) first = 1; param(q, "max-results", num, sizeof num); max = atoi(num); if (max < 1) max = 20; if (max > 50) max = 50;
-  param(q, "q", w, sizeof w); param(q, "orderby", o, sizeof o); param(q, "time", t, sizeof t);
+  if (!param(q, "q", w, sizeof w)) param(q, "vq", w, sizeof w); param(q, "orderby", o, sizeof o); param(q, "time", t, sizeof t);
   if (!strncmp(r, "standardfeeds/", 14)) {
     const char *week = "this_week"; if (!(x = strrchr(r, '/'))) return 0; x++;
     tab = !strncmp(x, "recently", 8) ? 0 : !strncmp(x, "top", 3) ? 2 : 1; if (tab == 2 && !t[0]) strcpy(t, "this_month"); strcpy(o, tab == 1 || !only_one(1) ? "viewCount" : "relevance");

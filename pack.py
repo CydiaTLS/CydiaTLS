@@ -25,7 +25,11 @@ for r,_,fs in os.walk('layout'):
     data+=[((rel+'/' if rel!='.' else '')+f,rd(os.path.join(r,f)),0o644) for f in fs]
 data.append((f'Library/MobileSubstrate/DynamicLibraries/{N}.dylib',rd(f'../build/{sys.argv[1]}/{N}.dylib'),0o755))
 for A in ('iphoneos-arm','darwin-arm') if N=='YouTubeFix' else ('iphoneos-arm',):   # iOS 1 uses darwin-arm; it has no App Store
-    ctl2=[(n,d.replace(b'Architecture: iphoneos-arm',b'Architecture: '+A.encode()),m) for n,d,m in ctl]
+    ctl2=[(n,d.replace(b'Architecture: iphoneos-arm',b'Architecture: '+A.encode()),m) for n,d,m in ctl]; dat=data
+    if A=='darwin-arm':   # no MobileSubstrate there: the app is told to load the dylib, see youtube-fix/src/patch.c
+        X=b'/usr/libexec/ytfix-ios1'; ctl2=[(n,re.sub(rb'(?m)^(Depends|Conflicts):.*\n',b'',d) if n=='control' else d,m) for n,d,m in ctl2 if n!='postinst']
+        ctl2+=[('postinst',b'#!/bin/sh\nkillall YouTube 2>/dev/null\n'+X+b' add\nexit 0\n',0o755),('prerm',b'#!/bin/sh\nkillall YouTube 2>/dev/null\n'+X+b' remove\nexit 0\n',0o755)]
+        dat=[x for x in data if 'MobileSubstrate' not in x[0]]+[('usr/lib/YouTubeFix.dylib',rd('../build/youtube-fix/YouTubeFix.dylib'),0o755),('usr/libexec/ytfix-ios1',rd('../build/youtube-fix/ytfix-ios1'),0o755)]
     out=b'!<arch>\n'
-    for n,d in (('debian-binary',b'2.0\n'),('control.tar.gz',tar(ctl2)),('data.tar.gz',tar(data))): out+=b'%-16s%-12d%-6d%-6d%-8s%-10d`\n'%(n.encode(),T,0,0,b'100644',len(d))+d+(b'\n' if len(d)&1 else b'')
-    f=f'../dist/{N.lower()}_{V}_{A}.deb'; open(f,'wb').write(out); print(f,len(out),[(x[0],oct(x[2]),len(x[1])) for x in ctl2+data])
+    for n,d in (('debian-binary',b'2.0\n'),('control.tar.gz',tar(ctl2)),('data.tar.gz',tar(dat))): out+=b'%-16s%-12d%-6d%-6d%-8s%-10d`\n'%(n.encode(),T,0,0,b'100644',len(d))+d+(b'\n' if len(d)&1 else b'')
+    f=f'../dist/{N.lower()}_{V}_{A}.deb'; open(f,'wb').write(out); print(f,len(out),[(x[0],oct(x[2]),len(x[1])) for x in ctl2+dat])

@@ -48,7 +48,7 @@ static void h_show(id s, SEL c) {
 static M1 url_orig;
 static id h_url(id cls, SEL c, id text) {
   const char *u = text ? (char *)SEND(M0, text, S("UTF8String")) : 0, *p; char b[3000];
-  if (u && port && !strncmp(u, "http", 4) && ((p = strstr(u, "/feeds/api/")) || (p = strstr(u, "/youtube/accounts/applelogin"))) && p - u < 200 && strlen(p) < 2900) {
+  if (u && port && !strncmp(u, "http", 4) && ((p = strstr(u, "/feeds/api/")) || ((p = strstr(u, "youtube.com/feeds/")) && (p += 11)) || (p = strstr(u, "/youtube/accounts/applelogin"))) && p - u < 200 && strlen(p) < 2900) {
     snprintf(b, sizeof b, "http://127.0.0.1:%d%s", port, p); text = str(b);
   }
   return url_orig(cls, c, text);

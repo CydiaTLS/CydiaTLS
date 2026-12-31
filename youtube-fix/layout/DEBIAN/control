@@ -1,10 +1,11 @@
 Package: org.youtubefix
 Name: YouTube Fix
-Version: 0.3.0
+Version: 0.4.0
 Architecture: iphoneos-arm
 Section: Tweaks
 Priority: optional
 Depends: mobilesubstrate, firmware (<< 5.0)
+Conflicts: cy+model.ipad
 Installed-Size: 450
 Maintainer: iPhone4S67
 Author: iPhone4S67
